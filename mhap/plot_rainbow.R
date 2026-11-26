@@ -116,7 +116,13 @@ plot.rainbow <- function(
     }
 
     if (first.plot) {
-      barplot(plot.device, col = col, axisnames = add.marker.label, las = 2)
+      barplot(
+        plot.device,
+        col = col,
+        ylim = c(0, 1),
+        axisnames = add.marker.label,
+        las = 2
+      )
       first.plot <- FALSE
     } else {
       barplot(

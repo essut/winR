@@ -12,11 +12,12 @@ This might take around 15 minutes to install everything :)
 
 Steps:
 1. prepare_data.R
-2. run_MOIRE.R
-3. run_Dcifer.R
-4. plot_MOIRE.R
-5. plot_Dcifer.R
-6. plot_PCoA_NJ.R
+2. plot_naive_COI.R
+3. run_MOIRE.R
+4. run_Dcifer.R
+5. plot_MOIRE.R
+6. plot_Dcifer.R
+7. plot_PCoA_NJ.R
 
 After each step, please restart R.
 

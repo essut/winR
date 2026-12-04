@@ -68,10 +68,10 @@ write.table(
 
 
 # FIXME: change to path to metadata
-metadata_file <- "location/to/metadata.xlsx"
+metadata.file <- "location/to/metadata.xlsx"
 
 # FIXME: adjust based on file format
-metadata <- read_excel(metadata_file)
+metadata <- read_excel(metadata.file)
 
 # FIXME: change according sample and group column in metadata
 metadata.sample.column <- "ID"

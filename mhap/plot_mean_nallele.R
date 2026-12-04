@@ -2,6 +2,62 @@
 library(readxl)
 library(ggplot2)
 
+## Load all functions by running everything from line 6-58
+calculate.high.complexity.prevalence <- function(
+  complexity.status,
+  metadata.group.column
+) {
+  n.high.complexity <- aggregate(
+    complexity.status[["mean_nallele_complexity"]] %in% "high",
+    complexity.status[metadata.group.column],
+    sum
+  )
+  n.complexity <- aggregate(
+    complexity.status[["mean_nallele_complexity"]],
+    complexity.status[metadata.group.column],
+    length
+  )
+
+  high.complexity.prevalence <- merge(
+    n.high.complexity,
+    n.complexity,
+    by = metadata.group.column,
+    sort = FALSE
+  )
+  names(high.complexity.prevalence)[2:3] <- c(
+    "n_high_complexity",
+    "n_complexity"
+  )
+
+  htests <- tapply(
+    high.complexity.prevalence,
+    high.complexity.prevalence[[metadata.group.column]],
+    function(x) binom.test(x[["n_high_complexity"]], x[["n_complexity"]])
+  )
+
+  high.complexity.prevalence <- data.frame(
+    metadata.group.column = names(htests),
+    n_high_complexity = vapply(
+      htests,
+      function(x) x[["statistic"]],
+      numeric(1)
+    ),
+    n_complexity = vapply(htests, function(x) x[["parameter"]], numeric(1)),
+    pc_high_complexity = 100 *
+      vapply(htests, function(x) x[["estimate"]], numeric(1)),
+    CI_lower_95 = 100 *
+      vapply(htests, function(x) x[["conf.int"]], numeric(2))[1, ],
+    CI_upper_95 = 100 *
+      vapply(htests, function(x) x[["conf.int"]], numeric(2))[2, ]
+  )
+  names(high.complexity.prevalence)[
+    names(high.complexity.prevalence) %in% "metadata.group.column"
+  ] <- metadata.group.column
+
+  return(high.complexity.prevalence)
+}
+
+
 ## Run the commands below step-by-step
 ## Change FIXME lines to the appropriate parameters
 
@@ -159,10 +215,75 @@ mhap.filtered.mean.nallele.complexity.file <- paste0(
   "mhap_mean_nallele_complexity_status.tsv"
 )
 
+mhap.filtered.mean.nallele.complexity <- mhap.filtered.mean.nallele[, c(
+  "sample_id",
+  "mean_nallele_complexity"
+)]
+
 write.table(
-  mhap.filtered.mean.nallele[, c("sample_id", "mean_nallele_complexity")],
+  mhap.filtered.mean.nallele.complexity,
   file = mhap.filtered.mean.nallele.complexity.file,
   quote = FALSE,
   sep = "\t",
   row.names = FALSE
 )
+
+mhap.filtered.mean.nallele.complexity.meta <- merge(
+  mhap.filtered.mean.nallele.complexity,
+  metadata,
+  by.x = "sample_id",
+  by.y = metadata.sample.column
+)
+
+mhap.filtered.mean.nallele.meta.high.complexity.prevalence <- calculate.high.complexity.prevalence(
+  mhap.filtered.mean.nallele.complexity.meta,
+  metadata.group.column
+)
+
+mhap.filtered.mean.nallele.meta.high.complexity.prevalence.file <- paste0(
+  output.dir,
+  "/",
+  "mhap_mean_nallele_high_complexity_prevalence.csv"
+)
+
+write.csv(
+  mhap.filtered.mean.nallele.meta.high.complexity.prevalence,
+  file = mhap.filtered.mean.nallele.meta.high.complexity.prevalence.file,
+  row.names = FALSE
+)
+
+
+mhap.filtered.mean.nallele.meta.high.complexity.prevalence.plot.file <- paste0(
+  output.dir,
+  "/",
+  "mhap_mean_nallele_high_complexity_prevalence.pdf"
+)
+
+# FIXME: adjust size (in inches) of high complexity prevalence by mean nallele plot
+pdf(
+  file = mhap.filtered.mean.nallele.meta.high.complexity.prevalence.plot.file,
+  width = 5,
+  height = 5
+)
+
+ggplot(
+  mhap.filtered.mean.nallele.meta.high.complexity.prevalence,
+  aes(
+    x = as.factor(.data[[metadata.group.column]]),
+    y = pc_high_complexity,
+    colour = as.factor(.data[[metadata.group.column]])
+  )
+) +
+  geom_errorbar(
+    aes(ymin = CI_lower_95, ymax = CI_upper_95),
+    linewidth = 1,
+    show.legend = FALSE
+  ) +
+  geom_point(size = 4, show.legend = FALSE) +
+  ylim(c(0, 100)) +
+  xlab(metadata.group.column) +
+  ylab("Prevalence of high complexity infection by mean nallele (%)") +
+  theme_classic() +
+  scale_colour_manual(breaks = levels(z), values = palette)
+
+dev.off()

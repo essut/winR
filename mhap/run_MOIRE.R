@@ -151,18 +151,6 @@ dev.off()
 ## https://www.statlect.com/fundamentals-of-statistics/Markov-Chain-Monte-Carlo-diagnostics
 ## section: Trace plots & Autocorrelation function (ACF) plots
 
-coi_summary_file <- paste0(output_dir, "/", "mhap_COI_summary.tsv")
-
-coi_summary <- moire::summarize_coi(mcmc_results)
-write.table(
-  coi_summary,
-  coi_summary_file,
-  quote = FALSE,
-  sep = "\t",
-  row.names = FALSE
-)
-
-
 effective_coi_summary_file <- paste0(
   output_dir,
   "/",

@@ -366,6 +366,9 @@ edge.colours <- group.NJ(tr, tip.colours, "#E5E4E2")
 ## if the script hangs at edge.colours,
 ## there is probably a sample with no available metadata
 
+legend.colours <- setNames(unique(tip.colours), unique(names(tip.colours)))
+legend.colours <- legend.colours[order(names(legend.colours))]
+
 NJ.prefix.filename <- paste0(output.dir, "/", "mhap_NJ")
 
 
@@ -384,10 +387,11 @@ plot(
   tip.color = tip.colours
 )
 
+# FIXME: adjust ncol and inset as necessary
 legend(
   "bottom",
-  levels(z),
-  fill = palette,
+  names(legend.colours),
+  fill = legend.colours,
   ncol = 4,
   title = metadata.group.column,
   inset = -0.17
@@ -416,10 +420,11 @@ plot(
 
 tiplabels(pch = 21, bg = tip.colours, cex = 1)
 
+# FIXME: adjust ncol and inset as necessary
 legend(
   "bottom",
-  levels(z),
-  fill = palette,
+  names(legend.colours),
+  fill = legend.colours,
   ncol = 4,
   title = metadata.group.column,
   inset = -0.17
@@ -448,10 +453,11 @@ plot(
 
 tiplabels(pch = 21, bg = tip.colours, cex = 1)
 
+# FIXME: adjust ncol and inset as necessary
 legend(
   "bottom",
-  levels(z),
-  fill = palette,
+  names(legend.colours),
+  fill = legend.colours,
   ncol = 4,
   title = metadata.group.column,
   inset = -0.17

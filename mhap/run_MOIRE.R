@@ -167,12 +167,6 @@ write.table(
 )
 
 
-effective_COI_complexity_file <- paste0(
-  output_dir,
-  "/",
-  "mhap_effective_COI_complexity_status.tsv"
-)
-
 # FIXME: determine cutoff of high complexity infection based on effective COI
 high_complexity_effective_COI_cutoff <- 1.1
 
@@ -193,6 +187,13 @@ plot(
 )
 abline(h = high_complexity_effective_COI_cutoff, col = "red", lt = "dashed")
 dev.off()
+
+
+effective_COI_complexity_file <- paste0(
+  output_dir,
+  "/",
+  "mhap_effective_COI_complexity_status.tsv"
+)
 
 effective_COI_complexity <- data.frame(
   sample_id = effective_coi_summary[["sample_id"]],
